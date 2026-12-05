@@ -21,8 +21,6 @@ OS name: "linux", version: "7.0.0-44-generic", arch: "amd64", family: "unix"
 
 
 ## Хэсэг A: FSM диаграм
-
-Эх сурвалж: `GumballMachine.java`-ийн толгой дахь спецификаци (код биш).
 Шошгоны хэлбэр: `event [guard] / activity (буцаах утга)`.
 
 ```mermaid
@@ -69,4 +67,3 @@ stateDiagram-v2
 | 13 | SOLD_OUT | refill(n) | n > 0 | gumballs += n | IDLE | true |
 | — | дурын | refill(n) | n <= 0 | өөрчлөлтгүй | (өөрчлөгдөхгүй) | false |
 
-Нийт: 13 шилжилт (IDLE 4, READY 5, SOLD_OUT 4) + эхлэлийн 2.
