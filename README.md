@@ -103,12 +103,6 @@ mvn -B clean test 2>&1 | tee results/mvn-test-B.txt
 
 ## Хэсэг C: Мини bounded model checker
 
-Файл: `src/test/java/mn/edu/must/sqat/ExplorerTest.java`. Event-үүд: `insertCoin`, `ejectCoin`, `turnCrank`, `refill(2)`; эхний бохь: 0, 1, 3; гүн 0–5. Гүнийг 0, 1, 2, … гэж өсгөж хайдаг (iterative deepening) тул олдсон эхний зөрчил нь хамгийн богино сөрөг жишээ. Дараалал бүрийн төгсгөлд I1–I3-ыг шалгаж, зөрчил олдсон ч хайлтыг үргэлжлүүлнэ.
-
-```
-mvn -B test -Dtest=ExplorerTest 2>&1 | tee results/checker-bug.txt
-```
-
 `results/checker-bug.txt` (**BUILD FAILURE**):
 
 | Гүн | Дараалал × эхлэл | Гүйцэтгэл | Зөрчилтэй |
@@ -135,3 +129,4 @@ mvn -B test -Dtest=ExplorerTest 2>&1 | tee results/checker-bug.txt
 ### Яагаад Хэсэг B үүнийг алдсан бэ
 
 Энэ дараалал бол яг 8-р шилжилт (READY + turnCrank [gumballs == 1] → SOLD_OUT), түүнийг `t08_ready_turnCrank_lastOne_toSoldOut` тест гүйцэтгэдэг. Гэхдээ тэр тест зөвхөн очих төлөв (`SOLD_OUT`), буцаах утга (`true`), `gumballs == 0`, `dispensed == 1`-ийг assert хийдэг — эдгээр бүгд зөв. `hasCoin`-ийг assert хийгээгүй тул эвдэрсэн дотоод төлөв тестэд харагдаагүй. Шилжилтийн 100% хамралт нь шилжилт бүрийг *гүйцэтгэсэн* гэдгийг л баталдаг; шилжилт бүрийн дараа *бүх* инвариант биелж байгааг батлахгүй. Model checker нь дараалал бүрийн дараа I1–I3-ыг бүхэлд нь шалгадаг тул үүнийг шууд барьсан.
+
