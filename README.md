@@ -70,9 +70,6 @@ stateDiagram-v2
 
 ## Хэсэг B: Шилжилтийн 100% хамралттай тестүүд
 
-Тест файл: `src/test/java/mn/edu/must/sqat/GumballMachineTest.java` — шилжилт бүрд нэг тест.
-Тест бүр: төлөвт хүргэх богино бэлтгэл → event → assert (очих төлөв, буцаах утга, `gumballs`, `dispensed`).
-
 | № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
 |---|----------|-------|-------|------------|-------------|
 | S1 | [*] | new GumballMachine(n) | n > 0 | IDLE | `s1_init_positiveCount_toIdle` |
