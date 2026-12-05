@@ -130,3 +130,31 @@ mvn -B clean test 2>&1 | tee results/mvn-test-B.txt
 
 Энэ дараалал бол яг 8-р шилжилт (READY + turnCrank [gumballs == 1] → SOLD_OUT), түүнийг `t08_ready_turnCrank_lastOne_toSoldOut` тест гүйцэтгэдэг. Гэхдээ тэр тест зөвхөн очих төлөв (`SOLD_OUT`), буцаах утга (`true`), `gumballs == 0`, `dispensed == 1`-ийг assert хийдэг — эдгээр бүгд зөв. `hasCoin`-ийг assert хийгээгүй тул эвдэрсэн дотоод төлөв тестэд харагдаагүй. Шилжилтийн 100% хамралт нь шилжилт бүрийг *гүйцэтгэсэн* гэдгийг л баталдаг; шилжилт бүрийн дараа *бүх* инвариант биелж байгааг батлахгүй. Model checker нь дараалал бүрийн дараа I1–I3-ыг бүхэлд нь шалгадаг тул үүнийг шууд барьсан.
 
+
+## Хэсэг D: Алдааг засах ба дахин баталгаажуулах
+
+**Алдаа:** `turnCrank()` нь `gumballs > 0` салбарт `hasCoin = false` хийдэг ч SOLD_OUT руу орох салбарт `hasCoin` талбарыг «мартсан» — сүүлийн бохийг зарсны дараа зоос орсон хэвээр үлдэж I3 зөрчигддөг.
+
+**D1 — регресс тест (засахаас өмнө, УЛААН):** `regression_start1_insertCoin_turnCrank_soldOutHasNoCoin` (эхний бохь=1, `[insertCoin, turnCrank]`, `hasCoin == false` гэж assert).
+
+```
+mvn -B test -Dtest=GumballMachineTest 2>&1 | tee results/mvn-test-regression-red.txt
+```
+
+`results/mvn-test-regression-red.txt`: **Tests run: 17, Failures: 1** — `expected: <false> but was: <true>`, **BUILD FAILURE**.
+
+**D2 — засвар:** `hasCoin = false`-ийг `if`-ийн өмнө шилжүүлж хоёр салбарт хамааруулав (`src/main` зөвхөн энэ commit-д өөрчлөгдсөн).
+
+```
+mvn -B test -Dtest=ExplorerTest 2>&1 | tee results/checker-clean.txt
+mvn -B clean test 2>&1 | tee results/mvn-test-final.txt
+```
+
+| Файл | Үр дүн |
+|------|--------|
+| `results/checker-clean.txt` | Шалгасан дараалал **4095** (хоосонгүй **4092**), зөрчилтэй **0** — гүн 5 хүртэл зөрчилгүй, **BUILD SUCCESS** |
+| `results/mvn-test-final.txt` | **Tests run: 18, Failures: 0, Errors: 0, Skipped: 0** (GumballMachineTest 17 + ExplorerTest 1), **BUILD SUCCESS** |
+
+### Дүгнэлт
+
+«Гүн 5 хүртэл зөрчилгүй» гэдэг нь «алдаагүй» гэсэн баталгаа БИШ — зөвхөн шалгасан хязгаарлагдмал орон зайд (4 event, `refill(2)` гэсэн ганц аргумент, эхний бохь 0/1/3, 5-аас ихгүй алхам) инвариант зөрчигдөөгүйг л харуулна. Илүү урт дараалал, өөр эхний бохь эсвэл `refill`-ийн өөр утга (жишээ нь маш том n-ээр overflow), мөн инвариант I1–I3-аар илэрхийлэгдээгүй алдаа (буруу буцаах утга, `dispensed`-ийн тоо гэх мэт) энэ хайлтад огт орохгүй. Гэхдээ «жижиг хүрээний таамаглал»-аар ихэнх алдаа богино дараалалд илэрдэг тул энэ нь нэг шилжилтийн тестээс хамаагүй хүчтэй нотолгоо юм — энэ алдаа ч 2 алхамд илэрсэн.
