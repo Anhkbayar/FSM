@@ -67,3 +67,39 @@ stateDiagram-v2
 | 13 | SOLD_OUT | refill(n) | n > 0 | gumballs += n | IDLE | true |
 | — | дурын | refill(n) | n <= 0 | өөрчлөлтгүй | (өөрчлөгдөхгүй) | false |
 
+
+## Хэсэг B: Шилжилтийн 100% хамралттай тестүүд
+
+Тест файл: `src/test/java/mn/edu/must/sqat/GumballMachineTest.java` — шилжилт бүрд нэг тест.
+Тест бүр: төлөвт хүргэх богино бэлтгэл → event → assert (очих төлөв, буцаах утга, `gumballs`, `dispensed`).
+
+| № | Эх төлөв | Event | Guard | Очих төлөв | Тестийн нэр |
+|---|----------|-------|-------|------------|-------------|
+| S1 | [*] | new GumballMachine(n) | n > 0 | IDLE | `s1_init_positiveCount_toIdle` |
+| S2 | [*] | new GumballMachine(n) | n == 0 | SOLD_OUT | `s2_init_zeroCount_toSoldOut` |
+| 1 | IDLE | insertCoin | — | READY | `t01_idle_insertCoin_toReady` |
+| 2 | IDLE | ejectCoin | — | IDLE | `t02_idle_ejectCoin_ignored` |
+| 3 | IDLE | turnCrank | — | IDLE | `t03_idle_turnCrank_ignored` |
+| 4 | IDLE | refill(n) | n > 0 | IDLE | `t04_idle_refillPositive_staysIdle` |
+| 5 | READY | insertCoin | — | READY | `t05_ready_insertCoin_ignored` |
+| 6 | READY | ejectCoin | — | IDLE | `t06_ready_ejectCoin_toIdle` |
+| 7 | READY | turnCrank | gumballs > 1 | IDLE | `t07_ready_turnCrank_moreThanOne_toIdle` |
+| 8 | READY | turnCrank | gumballs == 1 | SOLD_OUT | `t08_ready_turnCrank_lastOne_toSoldOut` |
+| 9 | READY | refill(n) | n > 0 | READY | `t09_ready_refillPositive_staysReady` |
+| 10 | SOLD_OUT | insertCoin | — | SOLD_OUT | `t10_soldOut_insertCoin_rejected` |
+| 11 | SOLD_OUT | ejectCoin | — | SOLD_OUT | `t11_soldOut_ejectCoin_ignored` |
+| 12 | SOLD_OUT | turnCrank | — | SOLD_OUT | `t12_soldOut_turnCrank_ignored` |
+| 13 | SOLD_OUT | refill(n) | n > 0 | IDLE | `t13_soldOut_refillPositive_toIdle` |
+| — | дурын | refill(n) | n <= 0 | өөрчлөгдөхгүй (false) | `t14_any_refillNonPositive_noChange` |
+
+### Үр дүн
+
+```
+mvn -B clean test 2>&1 | tee results/mvn-test-B.txt
+```
+
+`results/mvn-test-B.txt`: **Tests run: 16, Failures: 0, Errors: 0, Skipped: 0 — BUILD SUCCESS** (13 шилжилт + эхлэлийн 2 + refill(n <= 0) 1).
+
+**Юуг баталж байна:** спецификацийн 13 шилжилт ба эхлэлийн 2 шилжилт тус бүрийг дор хаяж нэг удаа гүйцэтгэж, очих төлөв, буцаах утга, үлдэгдэл/dispensed нь спецификацитай таарч байгааг баталж байна — шилжилтийн 100% хамралт.
+
+**Юуг баталж чадахгүй вэ:** тест бүр нэг шилжилтийг богино бэлтгэлээс эхлэн тусад нь шалгадаг тул олон шилжилтийн урт ДАРААЛЛЫН дараа (жишээ нь SOLD_OUT → refill → дахин зарах) машин зөв ажилласаар байх эсэхийг шалгахгүй. Мөн I1–I3 инвариантыг (ялангуяа `hasCoin` ба төлөвийн уялдааг) алхам бүрийн дараа шалгаагүй тул «зөв төлөвт очсон» ч дотоод төлөв нь эвдэрсэн алдаа нуугдаж үлдэж болно — ногоон тест нь алдаа байхгүйг батлахгүй.
